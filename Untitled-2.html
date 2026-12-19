@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بنك أسئلة تطبيقات الإنترنت - د/ مها زغلول</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+            --hover-bg: #eff6ff;
+            --success: #16a34a;
+            --success-bg: #dcfce7;
+            --danger: #dc2626;
+            --danger-bg: #fee2e2;
+        }
+
+        body.dark-mode {
+            --primary: #3b82f6;
+            --primary-dark: #1e3a8a;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f1f5f9;
+            --border: #334155;
+            --hover-bg: #1e3a8a;
+            --success: #4ade80;
+            --success-bg: rgba(22, 163, 74, 0.2);
+            --danger: #f87171;
+            --danger-bg: rgba(220, 38, 38, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            line-height: 1.7;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.15);
+            position: relative;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 1.2rem;
+            left: 1.2rem;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.9rem;
+            backdrop-filter: blur(4px);
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        header h1 {
+            margin: 0 0 0.3rem 0;
+            font-size: 1.8rem;
+        }
+
+        header p {
+            margin: 0;
+            opacity: 0.9;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1.2rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.4rem 1.1rem;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 240px;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .search-box:focus {
+            outline: 2px solid var(--primary);
+            border-color: transparent;
+        }
+
+        .reset-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .reset-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .question-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border: 1px solid var(--border);
+        }
+
+        .q-header {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 0.6rem;
+        }
+
+        .q-num {
+            color: var(--primary);
+            font-weight: 800;
+            min-width: 32px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 0.8rem;
+        }
+
+        .option-btn {
+            padding: 0.85rem 1rem;
+            border: 2px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            border-radius: 8px;
+            text-align: right;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            direction: auto;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: var(--hover-bg);
+        }
+
+        .option-btn.correct {
+            border-color: var(--success);
+            background: var(--success-bg);
+            color: var(--success);
+        }
+
+        .option-btn.wrong {
+            border-color: var(--danger);
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        @media (max-width: 600px) {
+            .theme-toggle {
+                position: static;
+                margin-bottom: 1rem;
+                display: inline-block;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">🌙 الوضع الليلي</button>
+    <h1>بنك أسئلة مادة تطبيقات الإنترنت</h1>
+    <p>د/ مها زغلول — اختبار تفاعلي شامل بترتيب عشوائي</p>
+    <div class="stats-bar">
+        <div class="stat-badge">النتيجة: <span id="score">0</span> / <span id="answered">0</span></div>
+        <div class="stat-badge">إجمالي الأسئلة: <span id="total-count">79</span></div>
+    </div>
+</header>
+
+<div class="container">
+    <div class="controls">
+        <input type="text" id="searchInput" class="search-box" placeholder="ابحث في الأسئلة أو الخيارات..." onkeyup="filterQuestions()">
+        <button class="reset-btn" onclick="resetAndShuffle()">🔀 خلط الأسئلة وإعادة الضبط</button>
+    </div>
+
+    <div id="questions-container"></div>
+</div>
+
+<script>
+    const questions = [
+        { q: "المنصات الإلكترونية هي:", opts: ["أجهزة ذكية", "بيئات رقمية تعمل عبر الإنترنت", "برامج غير تفاعلية", "شبكات محلية مغلقة"], ans: 1 },
+        { q: "أي مما يلي يُعد منصة ترفيهية؟", opts: ["Moodle", "Netflix", "Google Classroom", "Amazon"], ans: 1 },
+        { q: "من خصائص المنصات الإلكترونية:", opts: ["عدم التفاعل", "التخصيص", "العشوائية", "العزلة"], ans: 1 },
+        { q: "الهدف الأساسي للمنصات الاجتماعية هو:", opts: ["التعليم", "البيع", "التواصل", "الترفيه"], ans: 2 },
+        { q: "أي منصة تُستخدم في التعليم؟", opts: ["Spotify", "Instagram", "Moodle", "Uber"], ans: 2 },
+        { q: "من فوائد المنصات الإلكترونية للأفراد:", opts: ["زيادة الجهد", "صعوبة الوصول", "توفير الوقت والجهد", "تقليل المعرفة"], ans: 2 },
+        { q: "أي مما يلي يُعد منصة تجارية؟", opts: ["eBay", "Twitter", "YouTube", "Teams"], ans: 0 },
+        { q: "تعتبر LMS اختصار لـ:", opts: ["Learning Media System", "Learning Management Systems", "Local Management System", "Learning Method Software"], ans: 1 },
+        { q: "أي خاصية تتيح استخدام المنصة من أي مكان وفي أي وقت؟", opts: ["التفاعلية", "التوسع", "إتاحة الوصول", "التخصيص"], ans: 2 },
+        { q: "أي من التالي ليس من تصنيفات المنصات الإلكترونية؟", opts: ["تعليمية", "اجتماعية", "صناعية", "تجارية"], ans: 2 },
+        { q: "أي من التالي يُعد تحديًا للمنصات الإلكترونية؟", opts: ["التخصيص", "سهولة الاستخدام", "الإدمان الرقمي", "التكامل"], ans: 2 },
+        { q: "المنصات التعليمية الإلكترونية تتيح:", opts: ["التعليم التقليدي فقط", "التفاعل دون تقييم", "إدارة المحتوى والتقييم", "الترفيه فقط"], ans: 2 },
+        { q: "أي منصة تُعد مفتوحة المصدر؟", opts: ["Google Classroom", "Blackboard", "Moodle", "Microsoft Teams"], ans: 2 },
+        { q: "أي من التالي من مكونات المنصات التعليمية؟", opts: ["الإعلانات", "التقارير والإحصاءات", "التسويق", "التخزين المحلي فقط"], ans: 1 },
+        { q: "من فوائد المنصات التعليمية للمعلم:", opts: ["زيادة العبء", "صعوبة التقييم", "متابعة الأداء بسهولة", "تقليل التفاعل"], ans: 2 },
+        { q: "أي منصة خدمية تُستخدم لحجز الفنادق؟", opts: ["Uber", "Netflix", "Booking.com", "Amazon"], ans: 2 },
+        { q: "من تحديات المنصات التعليمية الإلكترونية:", opts: ["تنوع المحتوى", "ضعف الاتصال بالإنترنت", "التفاعل العالي", "سهولة الاستخدام"], ans: 1 },
+        { q: "أي خاصية تعني جمع أكثر من خدمة داخل منصة واحدة؟", opts: ["التوسع", "التفاعلية", "التكامل", "التخصيص"], ans: 2 },
+        { q: "سيطرة عدد قليل من الشركات على معظم المنصات تُسمى:", opts: ["الإدمان الرقمي", "الاحتكار الرقمي", "العولمة الرقمية", "الخصوصية الرقمية"], ans: 1 },
+        { q: "أي عبارة أدق في وصف المنصات السحابية؟", opts: ["تحتاج إلى تثبيت محلي", "تعمل دون إنترنت", "تعمل عبر الإنترنت ولا تحتاج تثبيت", "محدودة بعدد المستخدمين"], ans: 2 },
+        { q: "أي منصة تجمع بين التعليم والتواصل والاجتماعات المرئية؟", opts: ["Moodle", "Blackboard", "Microsoft Teams", "Coursera"], ans: 2 },
+        { q: "السبب الرئيس لازدياد أهمية المنصات التعليمية بعد 2020 هو:", opts: ["التطور الصناعي", "الثورة الرقمية", "جائحة كوفيد-19", "انتشار الهواتف الذكية"], ans: 2 },
+        { q: "أي من التالي يُعد تحديًا مشتركًا للمنصات الإلكترونية والتعليمية؟", opts: ["سهولة التوسع", "أمن المعلومات", "زيادة المستخدمين", "تنوع الخدمات"], ans: 1 },
+        { q: "أي ميزة تُسهم في تحسين تجربة المستخدم عبر ضبط الإعدادات؟", opts: ["التوسع", "التكامل", "التخصيص", "التفاعلية"], ans: 2 },
+        { q: "الهدف الاستراتيجي للمؤسسات من استخدام المنصات التعليمية هو:", opts: ["تقليل عدد الطلاب", "إلغاء دور المعلم", "خفض التكاليف وتعزيز الكفاءة", "الاعتماد على التعليم التقليدي"], ans: 2 },
+        { q: "أصبح الإنترنت في العصر الحديث:", opts: ["وسيلة ترفيه فقط", "بنية تحتية أساسية للابتكار والنمو الاقتصادي", "أداة لتبادل البريد الإلكتروني فقط", "شبكة محلية محدودة"], ans: 1 },
+        { q: "أي تقنية تمثل الجيل الجديد من شبكات الاتصالات؟", opts: ["3G", "4G", "5G / 6G", "Wi-Fi"], ans: 2 },
+        { q: "إنترنت الأشياء (IoT) يشير إلى:", opts: ["إنترنت سريع", "ربط الأجهزة المادية بالإنترنت", "شبكات اجتماعية", "تطبيقات تعليمية"], ans: 1 },
+        { q: "أي مما يلي يُعد مثالاً على الواقع المعزز (AR) ؟", opts: ["مشاهدة فيلم ثلاثي الأبعاد", "نظارة أبل Apple Vision Pro", "الدخول إلى عالم افتراضي كامل", "استخدام محاكيات الطيران"], ans: 1 },
+        { q: "أي تقنية تنقل المستخدم إلى عالم افتراضي كامل؟", opts: ["Augmented Reality (AR)", "Artificial Intelligence (AI)", "Internet of Things (IoT)", "Virtual Reality (VR)"], ans: 3 },
+        { q: "تتميز شبكات 5G بزمن استجابة:", opts: ["أقل من ثانية", "أقل من 1 مللي ثانية", "10 ثوان", "غير محدد"], ans: 1 },
+        { q: "تدعم شبكات 5G و 6G تطبيقات مثل:", opts: ["تصفح البريد", "الطباعة", "السيارات ذاتية القيادة", "معالجة النصوص"], ans: 2 },
+        { q: "تُستخدم تقنيات إنترنت الأشياء في:", opts: ["المدن الذكية", "الزراعة الدقيقة", "الرعاية الصحية", "جميع ما سبق"], ans: 3 },
+        { q: "من فوائد الذكاء الاصطناعي في التطبيقات الحديثة:", opts: ["زيادة التكاليف", "تحليل البيانات الضخمة", "تقليل دقة التنبؤ", "إلغاء دور المستخدم"], ans: 1 },
+        { q: "تعتمد خوارزميات Netflix و يوتيوب على:", opts: ["الواقع الافتراضي", "إنترنت الأشياء", "أنظمة التوصية بالذكاء الاصطناعي", "البلوك تشين"], ans: 2 },
+        { q: "أي مجال يستفيد من AR و VR في إجراء تجارب آمنة؟", opts: ["التجارة", "التعليم", "الزراعة", "الإدارة"], ans: 1 },
+        { q: "من تطبيقات الواقع الافتراضي:", opts: ["عرض معلومات فوق كتاب", "محاكاة التدريب الجراحي", "البحث في الإنترنت", "إرسال البريد"], ans: 1 },
+        { q: "أي من التالي يعبر بدقة عن مفهوم البلوك تشين؟", opts: ["قاعدة بيانات مركزية", "برنامج حماية", "قاعدة بيانات موزعة وغير قابلة للتعديل", "منصة تعليمية"], ans: 2 },
+        { q: "تُسجل كل معاملة في البلوك تشين داخل:", opts: ["ملف", "سجل", "كتلة (Block)", "خادم"], ans: 2 },
+        { q: "من أهم مزايا البلوك تشين:", opts: ["السرعة فقط", "الترفيه", "الشفافية والأمان", "التخزين المحلي"], ans: 2 },
+        { q: "العقود الذكية هي:", opts: ["عقود ورقية", "برامج تُنفذ تلقائيًا عند تحقق شروط", "اتفاقيات شفهية", "مستندات PDF"], ans: 1 },
+        { q: "تُستخدم العملات الرقمية مثل البيتكوين في:", opts: ["الواقع الافتراضي", "إنترنت الأشياء", "البلوك تشين", "الذكاء الاصطناعي"], ans: 2 },
+        { q: "الهدف من إدارة الهوية الرقمية اللامركزية هو:", opts: ["إلغاء الخصوصية", "سيطرة جهة واحدة على البيانات", "تمكين المستخدم من التحكم ببياناته", "زيادة عدد الوسطاء"], ans: 2 },
+        { q: "أي تقنية تسهم بشكل مباشر في ترشيد استهلاك المياه والطاقة؟", opts: ["Augmented Reality (AR)", "Artificial Intelligence (AI)", "Internet of Things (IoT)", "Virtual Reality (VR)"], ans: 2 },
+        { q: "ما الغرض الرئيسي من HTML ؟", opts: ["تنسيق الصفحات وتحسين مظهرها", "إضافة التفاعل إلى الصفحات", "بناء هيكل صفحات الويب", "إدارة قواعد البيانات"], ans: 2 },
+        { q: "أي من هذه الوسوم يستخدم لإنشاء رابط تشعبي؟", opts: ["<link>", "<a>", "<href>", "<url>"], ans: 1 },
+        { q: "ما الوظيفة الرئيسية لوسم <img>؟", opts: ["إنشاء قوائم", "إدراج صور في الصفحة", "بناء جداول", "تنسيق النصوص"], ans: 1 },
+        { q: "أي وسم يستخدم لإنشاء عنوان رئيسي في الصفحة؟", opts: ["<head>", "<header>", "<h1>", "<title>"], ans: 2 },
+        { q: "كيف نحدد أن المستند من نوع HTML5 ؟", opts: ["<!DOCTYPE html>", '<html version="5">', "<!DOCTYPE html5>", "<html5>"], ans: 0 },
+        { q: "أي وسم يستخدم لإنشاء قائمة غير مرتبة؟", opts: ["<ol>", "<ul>", "<li>", "<list>"], ans: 1 },
+        { q: "ما الغرض من وسم <meta>؟", opts: ["إنشاء جداول البيانات", "تقديم معلومات وصفية عن الصفحة", "إضافة أنماط CSS", "إنشاء نماذج إدخال"], ans: 1 },
+        { q: "أي من هذه الوسوم يستخدم لإنشاء نموذج إدخال؟", opts: ["<form>", "<input>", "<button>", "<output>"], ans: 0 },
+        { q: "كيف ننشئ خلية رأس في جدول HTML ؟", opts: ["<td>", "<th>", "<tr>", "<table>"], ans: 1 },
+        { q: "ما الغرض الرئيسي من CSS ؟", opts: ["بناء هيكل الصفحات", "إضافة التفاعل إلى الصفحات", "التحكم في التصميم والمظهر البصري", "إدارة قواعد البيانات"], ans: 2 },
+        { q: "كيف نحدد لون النص في CSS ؟", opts: ["text-color: red;", "color: red;", "font-color: red;", "text-style: red;"], ans: 1 },
+        { q: "ما الوظيفة الرئيسية للخاصية margin في CSS ؟", opts: ["تحديد المساحة الداخلية للعنصر", "تحديد المساحة الخارجية حول العنصر", "تحديد لون خلفية العنصر", "تحديد حجم الخط"], ans: 1 },
+        { q: "كيف نغير حجم الخط في CSS ؟", opts: ["text-size: 16px;", "font-size: 16px;", "size: 16px;", "text-style: 16px;"], ans: 1 },
+        { q: "ما الفرق بين padding و margin؟", opts: ["padding للمساحة الداخلية و margin للمساحة الخارجية", "padding للألوان و margin للخطوط", "padding للحدود و margin للخلفيات", "لا يوجد فرق بينهما"], ans: 0 },
+        { q: "أي وسم يستخدم لتضمين مقطع فيديو؟", opts: ["<media>", "<video>", "<movie>", "<embed>"], ans: 1 },
+        { q: "أي من هذه الوسوم يستخدم لإنشاء فقرة نصية؟", opts: ["<text>", "<p>", "<paragraph>", "<text paragraph>"], ans: 1 },
+        { q: "ما الوظيفة الرئيسية لوسم <title>؟", opts: ["تغيير لون الصفحة", "تحديد عنوان يظهر في شريط المتصفح", "إضافة صورة للصفحة", "إنشاء جدول"], ans: 1 },
+        { q: "كيف ننشئ رابطاً إلى موقع آخر؟", opts: ['<link src="http://example.com">', '<a href="http://example.com"> click here </a>', "<url>http://example.com</url>", "<web>http://example.com</web>"], ans: 1 },
+        { q: "أين نضع كود CSS لتغيير شكل الصفحة (Internal CSS)؟", opts: ["داخل وسم <body>", "داخل وسم <head>", "داخل وسم <html>", "في نهاية الصفحة"], ans: 1 },
+        { q: "أي وسم يستخدم لإنشاء زر؟", opts: ["<button>", "<click>", '<input type="press">', "<press>"], ans: 0 },
+        { q: "ما الهدف الأساسي من استخدام CSS ؟", opts: ["إنشاء هيكل صفحة الويب", "إضافة التفاعل للموقع", "تنسيق وتصميم صفحة الويب", "تخزين البيانات"], ans: 2 },
+        { q: "أي خاصية تُستخدم لتغيير لون النص؟", opts: ["background-color", "font-size", "color", "text-align"], ans: 2 },
+        { q: "أي وسم يُستخدم لربط ملف CSS خارجي؟", opts: ["<style>", "<script>", "<css>", "<link>"], ans: 3 },
+        { q: "أي من الطرق التالية تُعد الأفضل لمشاريع كبيرة؟", opts: ["Inline CSS", "Internal CSS", "External CSS", "لا يوجد فرق"], ans: 2 },
+        { q: "ما وظيفة خاصية margin؟", opts: ["المسافة داخل العنصر", "المسافة خارج العنصر", "لون الخلفية", "حجم الخط"], ans: 1 },
+        { q: "أي Selector يُستخدم مع class ؟", opts: ["#", ".", "*", "@"], ans: 1 },
+        { q: "ما هي JavaScript ؟", opts: ["لغة تنسيق", "لغة برمجة لإضافة التفاعل للمواقع", "قاعدة بيانات", "نظام تشغيل"], ans: 1 },
+        { q: "أي دالة تُستخدم لعرض رسالة منبثقة؟", opts: ["print()", "msg()", "alert()", "show()"], ans: 2 },
+        { q: "أي نوع بيانات يُستخدم للقيم true أو false ؟", opts: ["String", "Number", "Boolean", "Array"], ans: 2 },
+        { q: "ما نوع ناتج الكود التالي: let x = 5;", opts: ["نص", "رقم", "مصفوفة", "كائن"], ans: 1 },
+        { q: "ما وظيفة getElementById ؟", opts: ["حذف عنصر", "إنشاء عنصر", "الوصول إلى عنصر في HTML", "تنسيق عنصر"], ans: 2 },
+        { q: "أي من التالي يُمثل Object صحيح؟", opts: ['let car = "Toyota";', 'let car = ["Toyota", 2022];', 'let car = {brand: "Toyota", year: 2022};', "let car = 2022;"], ans: 2 },
+        { q: "أي لغة تُستخدم لتغيير محتوى الصفحة بعد تحميلها؟", opts: ["HTML", "CSS", "JavaScript", "SQL"], ans: 2 },
+        { q: "أي كود يُستخدم لربط JavaScript خارجي؟", opts: ['<link src="script.js">', '<script href="script.js"><\/script>', '<script src="script.js"><\/script>', '<style src="script.js"><\/style>'], ans: 2 },
+        { q: "أي كود يُستخدم لربط CSS خارجي؟", opts: ['<script src="style.css"><\/script>', '<link rel="stylesheet" href="style.css">', '<style href="style.css">', '<css src="style.css">'], ans: 1 }
+    ];
+
+    let score = 0;
+    let answered = 0;
+
+    function escapeHTML(str) {
+        return str.replace(/&/g, "&amp;")
+                  .replace(/</g, "&lt;")
+                  .replace(/>/g, "&gt;")
+                  .replace(/"/g, "&quot;");
+    }
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function toggleTheme() {
+        document.body.classList.toggle('dark-mode');
+        const isDark = document.body.classList.contains('dark-mode');
+        document.getElementById('themeBtn').innerText = isDark ? '☀️ الوضع النهاري' : '🌙 الوضع الليلي';
+    }
+
+    function renderQuestions() {
+        const container = document.getElementById('questions-container');
+        const letters = ['أ', 'ب', 'ج', 'د'];
+        document.getElementById('total-count').innerText = questions.length;
+
+        container.innerHTML = questions.map((item, idx) => `
+            <div class="question-card" data-text="${escapeHTML(item.q + ' ' + item.opts.join(' '))}">
+                <div class="q-header">
+                    <span class="q-num">${idx + 1}.</span>
+                    <span>${escapeHTML(item.q)}</span>
+                </div>
+                <div class="options-grid">
+                    ${item.opts.map((opt, optIdx) => `
+                        <button class="option-btn" onclick="checkAnswer(this, ${idx}, ${optIdx})">${letters[optIdx]}- ${escapeHTML(opt)}</button>
+                    `).join('')}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function checkAnswer(btn, idx, userAns) {
+        const parent = btn.parentElement;
+        const buttons = parent.querySelectorAll('.option-btn');
+        const correctAns = questions[idx].ans;
+
+        buttons.forEach(b => b.disabled = true);
+        answered++;
+
+        if (userAns === correctAns) {
+            btn.classList.add('correct');
+            score++;
+        } else {
+            btn.classList.add('wrong');
+            buttons[correctAns].classList.add('correct');
+        }
+        updateStats();
+    }
+
+    function updateStats() {
+        document.getElementById('score').innerText = score;
+        document.getElementById('answered').innerText = answered;
+    }
+
+    function filterQuestions() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        document.querySelectorAll('.question-card').forEach(card => {
+            const text = card.getAttribute('data-text').toLowerCase();
+            card.style.display = text.includes(query) ? 'block' : 'none';
+        });
+    }
+
+    function resetAndShuffle() {
+        score = 0;
+        answered = 0;
+        updateStats();
+        shuffleArray(questions);
+        renderQuestions();
+        filterQuestions();
+    }
+
+    shuffleArray(questions);
+    renderQuestions();
+</script>
+
+</body>
+</html>
